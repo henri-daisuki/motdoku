@@ -1,0 +1,21 @@
+export const SCRABBLE_SCORES: Record<string, number> = {
+  A: 1, E: 1, I: 1, N: 1, O: 1, R: 1, S: 1, T: 1, U: 1, L: 1,
+  D: 2, M: 2, G: 2,
+  B: 3, C: 3, P: 3,
+  F: 4, H: 4, V: 4,
+  J: 8, Q: 8,
+  K: 10, W: 10, X: 10, Y: 10, Z: 10,
+};
+
+export function getWordScrabbleScore(word: string): number {
+  if (!word) return 0;
+  
+  const cleanWord = word
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+
+  return cleanWord
+    .split("")
+    .reduce((score, letter) => score + (SCRABBLE_SCORES[letter] || 0), 0);
+}
