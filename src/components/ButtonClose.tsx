@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function CloseButton({ onClose }) {
+export default function CloseButton({ onClose }: any) {
   return (
     <button
       type="button"

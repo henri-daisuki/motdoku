@@ -11,10 +11,10 @@ export default function Home() {
   const c: number = 4;
 
   const getDailyGrid = cache((numberOfRules: number) => {
-    return generateSeededRules((c - 1) + (r- 1));
+    return generateSeededRules(numberOfRules);
   });
 
-  const {selectedRules, seedHash} = getDailyGrid();
+  const {selectedRules, seedHash} = getDailyGrid((c - 1) + (r- 1));
 
   return (
     <div className="flex flex-col flex-1 bg-zinc-50 font-sans">

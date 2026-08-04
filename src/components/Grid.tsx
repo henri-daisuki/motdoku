@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useEffect, KeyboardEvent, useMemo } from 'react';
+import { useState, useEffect, FocusEvent, KeyboardEvent, useMemo } from 'react';
 import { validateRule } from '@/src/utils/rulesValidators';
-import { checkWordExistence } from '@/src/utils/wordValidator';
 import { getWordScrabbleScore } from '@/src/utils/scrabbleScore';
 
 interface GridProps {
-  gridRules: Array<{ id: string; label: string }>;
+  gridRules: Array<{ id: string; label: string; description: string }>;
   columnNumber: number;
   rowNumber: number;
   seed: string;
   wordsSet: Set<string>;
+  onWin: () => void;
 }
 
 type CellStatus = 'idle' | 'valid' | 'invalid';
@@ -135,8 +135,8 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
     if (e.key === 'Enter') handleCellValidation(cellKey, r, c);
   };
 
-  const handleFocus = (event) => {
-    event.target.select();
+  const handleFocus = (e: FocusEvent<HTMLInputElement>) => {
+    e.target.select();
   };
 
   // Calcul du score total mémoïsé
@@ -215,7 +215,7 @@ interface InputCellProps {
   value: string;
   status: CellStatus;
   score: number;
-  onFocus: (e: KeyboardEvent<HTMLInputElement>) => void;
+  onFocus: (e: FocusEvent<HTMLInputElement>) => void;
   onChange: (value: string) => void;
   onValidate: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
