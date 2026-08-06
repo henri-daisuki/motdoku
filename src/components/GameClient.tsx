@@ -43,10 +43,10 @@ export default function GameClient({
             columnNumber={columnNumber} 
             seed={seedHash} 
             wordsSet={wordsSet}
-            onWin={(score) => {
+            onWin={(score?: number) => {
               setIsWon(true)
               setIsModalStatsOpen(true)
-              setScore(score)
+              setScore(score ?? 0)
             }}
         />
         {isModalHelpOpen && <Modal title="Aide" onClose={() => setIsModalHelpOpen(false)}>
@@ -56,7 +56,7 @@ export default function GameClient({
             <ModalContentSettings />
         </ Modal>}
         {isModalStatsOpen && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setIsModalStatsOpen(false)}>
-            <ModalContentStats score={isWon ? score : ""} />
+            <ModalContentStats score={isWon ? score : 0} />
         </ Modal>}
     </>
   );
