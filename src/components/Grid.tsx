@@ -10,7 +10,7 @@ interface GridProps {
   rowNumber: number;
   seed: string;
   wordsSet: Set<string>;
-  onWin: () => void;
+  onWin: (totalScore?: number) => void;
 }
 
 type CellStatus = 'idle' | 'valid' | 'invalid';
@@ -85,7 +85,9 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
       setCellScores(nextScores);
 
       if(isGridCompleted(nextStatuses)) {
-        onWin();
+        const updatedTotalScore = Object.values(nextScores).reduce((acc, s) => acc + s, 0);
+        
+        onWin(updatedTotalScore);
       }
     }
   }, [columnNumber, rowNumber, gridRules]);
@@ -123,16 +125,26 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
       [cellKey]: cellStatus,
     };
 
+    const nextCellScores = {
+      ...cellScores,
+      [cellKey]: score,
+    };
+
     setStatuses(nextStatuses);
-    setCellScores((prev) => ({ ...prev, [cellKey]: score }));
+    setCellScores(nextCellScores);
 
     if(isGridCompleted(nextStatuses)) {
-      onWin();
+      const updatedTotalScore = Object.values(nextCellScores).reduce((acc, s) => acc + s, 0);
+
+      onWin(updatedTotalScore);
     }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, cellKey: string, r: number, c: number) => {
-    if (e.key === 'Enter') handleCellValidation(cellKey, r, c);
+    if (e.key === 'Enter') {
+      handleCellValidation(cellKey, r, c)
+      // e.target.blur()
+    }
   };
 
   const handleFocus = (e: FocusEvent<HTMLInputElement>) => {

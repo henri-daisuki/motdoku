@@ -1,6 +1,5 @@
 import { cache } from 'react';
 import { generateSeededRules, wordsSet} from  '@/src/utils/seededRules';
-import Header from "@/src/components/Header";
 import GameClient from "@/src/components/GameClient";
 
 
@@ -19,7 +18,6 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 bg-zinc-50 font-sans">
       <main>
-        <Header />
         <GameClient 
           selectedRules={selectedRules} 
           rowNumber={r} 
@@ -27,6 +25,7 @@ export default function Home() {
           seedHash={seedHash} 
           wordsSet={wordsSet} 
         />
+        
       </main>
     </div>
   );

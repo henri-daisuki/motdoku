@@ -2,7 +2,13 @@
 
 import { HelpCircle, BarChart2, Settings, Archive } from "lucide-react"; // Icônes optionnelles
 
-export default function Header() {
+interface HeaderProps {
+  onOpenModalHelp: () => void;
+  onOpenModalSettings: () => void;
+  onOpenModalStats: () => void;
+}
+
+export default function Header({ onOpenModalHelp, onOpenModalSettings, onOpenModalStats }: HeaderProps){
     const today = new Date();
 
     const formattedDate = today.toLocaleDateString('fr-FR', {
@@ -34,17 +40,9 @@ export default function Header() {
                     <ul className="flex items-center gap-1 sm:gap-2">
                         <li>
                             <button 
-                                className="p-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium"
-                                aria-label="Archives"
-                            >
-                                <Archive className="w-5 h-5" />
-                                <span className="hidden md:inline">Archive</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button 
-                                className="p-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium"
+                                className="p-2 text-gray-900 hover:text-white hover:bg-black rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                                 aria-label="Statistiques"
+                                onClick={onOpenModalStats}
                             >
                                 <BarChart2 className="w-5 h-5" />
                                 <span className="hidden md:inline">Statistiques</span>
@@ -65,27 +63,19 @@ export default function Header() {
                     <ul className="flex items-center gap-1 sm:gap-2">
                         <li>
                             <button 
-                                className="p-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium"
+                                className="p-2 text-gray-900 hover:text-white hover:bg-black rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                                 aria-label="Aide"
+                                onClick={onOpenModalHelp}
                             >
                                 <HelpCircle className="w-5 h-5" />
                                 <span className="hidden md:inline">Aide</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button 
-                                className="p-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-1.5 text-sm font-medium"
-                                aria-label="Paramètres"
-                            >
-                                <Settings className="w-5 h-5" />
-                                <span className="hidden md:inline">Paramètres</span>
                             </button>
                         </li>
                     </ul>
                 </nav>
             </div>
             <div>
-                <h1 className="text-xs text-center sm:text-sm font-medium text-gray-500 dark:text-gray-400 mt-0.5">
+                <h1 className="text-xs text-center sm:text-sm font-medium text-gray-500 mt-0.5">
                     Grille N°<span className="font-semibold text-gray-700">{gridNumber}</span> — {formattedDate}
                 </h1>
             </div>

@@ -1,8 +1,12 @@
 "use client"
 
 import { useState } from 'react';
+import Header from "@/src/components/Header";
 import Grid from "@/src/components/Grid";
-import ModalWin from "@/src/components/ModalWin";
+import Modal from "@/src/components/Modal";
+import ModalContentHelp from "@/src/components/ModalContentHelp";
+import ModalContentStats from "@/src/components/ModalContentStats";
+import ModalContentSettings from "@/src/components/ModalContentSettings";
 
 interface GameClientProps {
   selectedRules: any;
@@ -20,18 +24,40 @@ export default function GameClient({
   wordsSet,
 }: GameClientProps) {
   const [isWon, setIsWon] = useState(false);
+  const [isModalHelpOpen, setIsModalHelpOpen] = useState(false);
+  const [isModalSettingsOpen, setIsModalSettingsOpen] = useState(false);
+  const [isModalStatsOpen, setIsModalStatsOpen] = useState(false);
+
+  const [score, setScore] = useState<number>(0);
 
   return (
     <>
+        <Header 
+          onOpenModalHelp={() => setIsModalHelpOpen(true)}
+          onOpenModalSettings={() => setIsModalSettingsOpen(true)}
+          onOpenModalStats={() => setIsModalStatsOpen(true)}
+        />
         <Grid 
             gridRules={selectedRules} 
             rowNumber={rowNumber} 
             columnNumber={columnNumber} 
             seed={seedHash} 
             wordsSet={wordsSet}
-            onWin={() => setIsWon(true)}
+            onWin={(score) => {
+              setIsWon(true)
+              setIsModalStatsOpen(true)
+              setScore(score)
+            }}
         />
-        {isWon && <ModalWin />}
+        {isModalHelpOpen && <Modal title="Aide" onClose={() => setIsModalHelpOpen(false)}>
+            <ModalContentHelp />
+        </ Modal>}
+        {isModalSettingsOpen&& <Modal title="Paramètres" onClose={() => setIsModalSettingsOpen(false)}>
+            <ModalContentSettings />
+        </ Modal>}
+        {isModalStatsOpen && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setIsModalStatsOpen(false)}>
+            <ModalContentStats score={isWon ? score : ""} />
+        </ Modal>}
     </>
   );
 }
