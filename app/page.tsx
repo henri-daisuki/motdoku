@@ -24,6 +24,7 @@ export default function Home() {
           columnNumber={c} 
           seedHash={seedHash}
           maxScore={maxScore}
+          noDuplicates={false}
           bestWordsPerCell={bestWordsPerCell} 
           wordsSet={wordsSet}
         />

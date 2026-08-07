@@ -10,7 +10,7 @@ interface GridProps {
   rowNumber: number;
   seed: string;
   wordsSet: Set<string>;
-  onWin: (totalScore?: number) => void;
+  onWin: (totalScore?: number, isNoDuplicates?: boolean) => void;
 }
 
 type CellStatus = 'idle' | 'valid' | 'invalid';
@@ -85,9 +85,15 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
       setCellScores(nextScores);
 
       if(isGridCompleted(nextStatuses)) {
-        const updatedTotalScore = Object.values(nextScores).reduce((acc, s) => acc + s, 0);
+        let noDuplicates = false
+        let updatedTotalScore = Object.values(nextScores).reduce((acc, s) => acc + s, 0); 
+
+        if(new Set(Object.values(parsedInputs)).size == Object.values(parsedInputs).length) {
+          noDuplicates = true
+          updatedTotalScore = updatedTotalScore + 25
+        }
         
-        onWin(updatedTotalScore);
+        onWin(updatedTotalScore, noDuplicates);
       }
     }
   }, [columnNumber, rowNumber, gridRules]);
@@ -134,9 +140,15 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
     setCellScores(nextCellScores);
 
     if(isGridCompleted(nextStatuses)) {
-      const updatedTotalScore = Object.values(nextCellScores).reduce((acc, s) => acc + s, 0);
+      let noDuplicates = false
+      let updatedTotalScore = Object.values(nextCellScores).reduce((acc, s) => acc + s, 0);
 
-      onWin(updatedTotalScore);
+      if(new Set(Object.values(inputs)).size == Object.values(inputs).length) {
+        updatedTotalScore = updatedTotalScore + 25
+        noDuplicates = true
+      }
+
+      onWin(updatedTotalScore, noDuplicates);
     }
   };
 

@@ -33,10 +33,11 @@ export default function Header({ onOpenModalHelp, onOpenModalSettings, onOpenMod
                 </nav>
 
                 {/* Titre & Informations de la Grille */}
-                <div className="text-center px-2 sm:px-4">
-                    <p className="text-2xl sm:text-3xl font-black tracking-widest text-black uppercase font-sans absolute left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%]">
+                <div className="flex text-center px-2 sm:px-4 absolute left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%]">
+                    <p className="text-2xl sm:text-3xl font-black tracking-widest text-black uppercase font-sans">
                         MOTDOKU
                     </p>
+                    <p className="text-black">beta</p>
                 </div>
 
                 {/* Nav Droite */}

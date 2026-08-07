@@ -11,7 +11,7 @@ export function calculateMaxGridScore(
   arrayWords: string[]
 ): { maxScore: number; bestWordsPerCell: Record<string, { word: string; score: number }> } {
   const halfLength = selectedRules.length / 2;
-  let maxScore = 0;
+  let maxScore = 25;
   const bestWordsPerCell: Record<string, { word: string; score: number }> = {};
 
   for (let r = 0; r < halfLength; r++) {
@@ -25,10 +25,12 @@ export function calculateMaxGridScore(
       for (let i = 0; i < arrayWords.length; i++) {
         const word = arrayWords[i];
 
+        const isDuplicate = Object.values(bestWordsPerCell).some((item) => item.word.toLowerCase() === word.toLowerCase())
+
         if (validateRule(rowRuleId, word) && validateRule(colRuleId, word)) {
           const score = getWordScrabbleScore(word);
 
-          if (score > maxCellScore) {
+          if (score > maxCellScore && !isDuplicate) {
             maxCellScore = score;
             bestWord = word;
           }

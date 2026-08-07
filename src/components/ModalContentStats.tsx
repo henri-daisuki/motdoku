@@ -7,6 +7,7 @@ interface ModalContentStatsProps {
   onClose: () => void;
   score: number;
   maxScore: number;
+  noDuplicates: boolean;
   gridNumber?: number;
 }
 
@@ -14,6 +15,7 @@ export default function ModalContentStats({
   onClose,
   score,
   maxScore,
+  noDuplicates,
   gridNumber = 1,
 }: ModalContentStatsProps) {
   const { formatted } = useCountdownToNextParisMidnight();
@@ -40,6 +42,7 @@ export default function ModalContentStats({
   const isPerfect = scorePercentage >= 100;
 
   const handleShare = async () => {
+    const bonusText = noDuplicates ? " ✨ Bonus Mots Uniques (+25pts)" : "";
     const shareText = `🧩 MOTDOKU #${gridNumber}\n\n📊 Score : ${score} / ${maxScore} pts (${scorePercentage.toFixed(0)}%)\nRang : ${rank}\n\nhttps://motdoku.henri.cool`;
 
     if (navigator.share) {
@@ -50,7 +53,7 @@ export default function ModalContentStats({
         });
         return;
       } catch (err) {
-        // Fallback vers le presse-papier si partage annulé/échoué
+        // Fallback vers le presse-papier si partage annulé
       }
     }
 
@@ -60,10 +63,10 @@ export default function ModalContentStats({
   };
 
   return (
-    <div className="space-y-6 text-slate-900">
+    <div className="space-y-5 text-slate-900">
       {/* Badge central du Score */}
       <div
-        className={`relative overflow-hidden flex flex-col items-center justify-center p-6 rounded-2xl border transition-all duration-300 space-y-4 ${
+        className={`relative overflow-hidden flex flex-col items-center justify-center p-6 rounded-2xl border transition-all duration-300 gap-3 ${
           isPerfect
             ? "bg-gradient-to-b from-amber-50 via-amber-100/50 to-amber-50 border-amber-300 shadow-amber-200/50 shadow-md"
             : "bg-slate-50 border-slate-200 shadow-xs"
@@ -79,7 +82,7 @@ export default function ModalContentStats({
         </span>
 
         {/* Affichage des chiffres style Tuiles Scrabble */}
-        <div className="flex items-center gap-1.5 my-1">
+        <div className="flex items-center gap-1.5 my-0.5">
           {String(score)
             .split("")
             .map((digit, idx) => (
@@ -104,6 +107,22 @@ export default function ModalContentStats({
             PTS
           </span>
         </div>
+
+        {/* Badge de Bonus Mots Uniques (Sans bounce) */}
+        {noDuplicates && (
+          <div
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+              isPerfect
+                ? "bg-amber-200/80 border-amber-400 text-amber-950 shadow-xs"
+                : "bg-emerald-50 border-emerald-200 text-emerald-800 shadow-xs"
+            }`}
+          >
+            <span className="text-sm">✨</span>
+            <span>
+              Bonus Diversité : <strong className="font-extrabold">+25 pts</strong> (mots tous différents)
+            </span>
+          </div>
+        )}
 
         {/* Badges Pourcentage & Rang */}
         <div className="flex items-center justify-center gap-2 pt-1 w-full max-w-xs">
@@ -134,7 +153,7 @@ export default function ModalContentStats({
         </div>
 
         {/* Barre de progression */}
-        <div className="w-full max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+        <div className="w-full max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden mt-1">
           <div
             className={`h-full rounded-full transition-all duration-500 ease-out ${
               isPerfect ? "bg-gradient-to-r from-amber-400 to-amber-600" : "bg-indigo-600"
@@ -145,7 +164,7 @@ export default function ModalContentStats({
       </div>
 
       {/* Actions & Compte à rebours */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Bouton Améliorer */}
           <button
@@ -155,7 +174,7 @@ export default function ModalContentStats({
             <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            L'améliorer
+            Améliorer
           </button>
 
           {/* Bouton Partager */}
@@ -179,7 +198,7 @@ export default function ModalContentStats({
                 <svg className="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
-                Le partager
+                Partager
               </>
             )}
           </button>

@@ -14,6 +14,7 @@ interface GameClientProps {
   columnNumber: number;
   seedHash: string;
   maxScore: number;
+  noDuplicates: boolean,
   bestWordsPerCell: Record<string, { word: string; score: number }>;
   wordsSet: any;
 }
@@ -24,10 +25,12 @@ export default function GameClient({
   columnNumber,
   seedHash,
   maxScore,
+  noDuplicates,
   bestWordsPerCell,
   wordsSet,
 }: GameClientProps) {
   const [isWon, setIsWon] = useState(false);
+  const [isNoDuplicates, setIsNoDuplicates] = useState(false);
   const [isModalHelpOpen, setIsModalHelpOpen] = useState(false);
   const [isModalSettingsOpen, setIsModalSettingsOpen] = useState(false);
   const [isModalStatsOpen, setIsModalStatsOpen] = useState(false);
@@ -47,9 +50,10 @@ export default function GameClient({
             columnNumber={columnNumber} 
             seed={seedHash} 
             wordsSet={wordsSet}
-            onWin={(score?: number) => {
+            onWin={(score?: number, isNoDuplicates?: boolean) => {
               setIsWon(true)
               setIsModalStatsOpen(true)
+              setIsNoDuplicates(isNoDuplicates ?? false)
               setScore(score ?? 0)
             }}
         />
@@ -60,7 +64,7 @@ export default function GameClient({
             <ModalContentSettings />
         </ Modal>}
         {isModalStatsOpen && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setIsModalStatsOpen(false)}>
-            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} onClose={() => setIsModalStatsOpen(false)} />
+            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} noDuplicates={isNoDuplicates} onClose={() => setIsModalStatsOpen(false)} />
         </ Modal>}
     </>
   );
