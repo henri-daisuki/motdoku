@@ -13,6 +13,8 @@ interface GameClientProps {
   rowNumber: number;
   columnNumber: number;
   seedHash: string;
+  maxScore: number;
+  bestWordsPerCell: Record<string, { word: string; score: number }>;
   wordsSet: any;
 }
 
@@ -21,6 +23,8 @@ export default function GameClient({
   rowNumber,
   columnNumber,
   seedHash,
+  maxScore,
+  bestWordsPerCell,
   wordsSet,
 }: GameClientProps) {
   const [isWon, setIsWon] = useState(false);
@@ -56,7 +60,7 @@ export default function GameClient({
             <ModalContentSettings />
         </ Modal>}
         {isModalStatsOpen && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setIsModalStatsOpen(false)}>
-            <ModalContentStats score={isWon ? score : 0} />
+            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} onClose={() => setIsModalStatsOpen(false)} />
         </ Modal>}
     </>
   );

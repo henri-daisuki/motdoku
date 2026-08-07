@@ -1,6 +1,7 @@
 import fs from 'fs'
 import seedrandom from 'seedrandom'
 import { validateRule } from  '@/src/utils/rulesValidators';
+import { calculateMaxGridScore } from '@/src/utils/calculateMaxGridScore'
 
 const jsonDataRules = JSON.parse(fs.readFileSync('src/data/rules_test.json', 'utf-8'))
 const jsonDataWords = JSON.parse(fs.readFileSync('src/data/DEM.json', 'utf-8'))
@@ -44,7 +45,11 @@ export function generateSeededRules(numberOfRules: number) {
         increment = increment + 1
     }
 
-    return {selectedRules, seedHash}
+    const { maxScore, bestWordsPerCell } = calculateMaxGridScore(selectedRules, cleanWords);
+
+    console.log(maxScore, bestWordsPerCell)
+
+    return {selectedRules, seedHash, maxScore, bestWordsPerCell}
 }
 
 function isRulePairValid(rule1Id: string, rule2Id: string): boolean {
@@ -87,7 +92,6 @@ function checkGridSolvability(
                 ){
                     matchingWords.push(arrayWords[i]);
                     if (matchingWords.length >= minWordsPerCell) {
-                            console.log('r :' + rowIndex + ' c :' + colIndex, matchingWords)
                             break;
                     }
                 }

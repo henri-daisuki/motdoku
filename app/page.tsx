@@ -13,7 +13,7 @@ export default function Home() {
     return generateSeededRules(numberOfRules);
   });
 
-  const {selectedRules, seedHash} = getDailyGrid((c - 1) + (r- 1));
+  const {selectedRules, seedHash, maxScore, bestWordsPerCell} = getDailyGrid((c - 1) + (r- 1));
 
   return (
     <div className="flex flex-col flex-1 bg-zinc-50 font-sans">
@@ -22,8 +22,10 @@ export default function Home() {
           selectedRules={selectedRules} 
           rowNumber={r} 
           columnNumber={c} 
-          seedHash={seedHash} 
-          wordsSet={wordsSet} 
+          seedHash={seedHash}
+          maxScore={maxScore}
+          bestWordsPerCell={bestWordsPerCell} 
+          wordsSet={wordsSet}
         />
         
       </main>

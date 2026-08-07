@@ -1,6 +1,7 @@
 "use client";
 
 import { HelpCircle, BarChart2, Settings, Archive } from "lucide-react"; // Icônes optionnelles
+import {getParisDateComponents, getGridIndex} from '@/src/utils/dates'
 
 interface HeaderProps {
   onOpenModalHelp: () => void;
@@ -9,33 +10,13 @@ interface HeaderProps {
 }
 
 export default function Header({ onOpenModalHelp, onOpenModalSettings, onOpenModalStats }: HeaderProps){
-    const today = new Date();
-
-    const formattedDate = today.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: '2-digit'
-    });
-
-    function getGridIndex(startDateStr: string): number {
-        const startDate = new Date(`${startDateStr}T00:00:00Z`);
-
-        const today = new Date();
-        const currentDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
-
-        const diffInMs = currentDate.getTime() - startDate.getTime();
-
-        const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-
-        return diffInDays + 1;
-    }
-
-    const LAUNCH_DATE = "2026-01-01";
+    const { formattedDate } = getParisDateComponents();
+    const LAUNCH_DATE = "2026-08-07";
     const gridNumber = getGridIndex(LAUNCH_DATE);
 
     return (
         <header className="w-full max-w-4xl mx-auto mb-8">
-            <div className="w-full max-w-4xl mx-auto px-0 sm:px-4 py-3 mb-2 border-b border-gray-200/80 dark:border-gray-800 flex items-center justify-between">
+            <div className="w-full max-w-4xl mx-auto px-0 sm:px-4 py-3 mb-2 border-b border-gray-200/80 dark:border-gray-800 flex items-center justify-between relative">
                 <nav>
                     <ul className="flex items-center gap-1 sm:gap-2">
                         <li>
@@ -53,7 +34,7 @@ export default function Header({ onOpenModalHelp, onOpenModalSettings, onOpenMod
 
                 {/* Titre & Informations de la Grille */}
                 <div className="text-center px-2 sm:px-4">
-                    <p className="text-2xl sm:text-3xl font-black tracking-widest text-black uppercase font-sans">
+                    <p className="text-2xl sm:text-3xl font-black tracking-widest text-black uppercase font-sans absolute left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%]">
                         MOTDOKU
                     </p>
                 </div>
@@ -75,7 +56,7 @@ export default function Header({ onOpenModalHelp, onOpenModalSettings, onOpenMod
                 </nav>
             </div>
             <div>
-                <h1 className="text-xs text-center sm:text-sm font-medium text-gray-500 mt-0.5">
+                <h1 className="text-xs text-center sm:text-sm font-medium text-gray-500 mt-0.5 tracking-[.125rem]">
                     Grille N°<span className="font-semibold text-gray-700">{gridNumber}</span> — {formattedDate}
                 </h1>
             </div>
