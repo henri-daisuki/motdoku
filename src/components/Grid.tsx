@@ -49,18 +49,18 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
   useEffect(() => {
     setIsMounted(true);
     
-    const savedSeed = localStorage.getItem('dikodoku_seed');
+    const savedSeed = localStorage.getItem('motdoku_seed');
 
     if (savedSeed !== seed) {
-      localStorage.removeItem('dikodoku_saved_inputs');
-      localStorage.setItem('dikodoku_seed', seed);
+      localStorage.removeItem('motdoku_saved_inputs');
+      localStorage.setItem('motdoku_seed', seed);
       setInputs({});
       setStatuses({});
       setCellScores({});
       return;
     }
 
-    const saved = localStorage.getItem('dikodoku_saved_inputs');
+    const saved = localStorage.getItem('motdoku_saved_inputs');
     if (saved) {
       const parsedInputs: Record<string, string> = JSON.parse(saved);
       setInputs(parsedInputs);
@@ -95,7 +95,7 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
   // Sauvegarde automatique
   useEffect(() => {
     if (isMounted) {
-      localStorage.setItem('dikodoku_saved_inputs', JSON.stringify(inputs));
+      localStorage.setItem('motdoku_saved_inputs', JSON.stringify(inputs));
     }
   }, [inputs, isMounted]);
 

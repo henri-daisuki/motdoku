@@ -68,7 +68,7 @@ export default function GameClient({
             <ModalContentSettings />
         </ Modal>}
         {activeModal === 'stats' && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setActiveModal(null)}>
-            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} noDuplicates={isNoDuplicates} onClose={() => setActiveModal(null)} />
+            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} noDuplicates={isNoDuplicates} isWon={isWon} onClose={() => setActiveModal(null)} />
         </ Modal>}
     </>
   );
