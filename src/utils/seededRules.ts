@@ -1,6 +1,7 @@
 import fs from 'fs'
 import seedrandom from 'seedrandom'
-import { validateRule } from  '@/src/utils/rulesValidators';
+import { Rule, GridSolution } from '@/src/types/game'
+import { validateRule } from  '@/src/utils/rulesValidators'
 import { calculateMaxGridScore } from '@/src/utils/calculateMaxGridScore'
 
 const jsonDataRules = JSON.parse(fs.readFileSync('src/data/rules_test.json', 'utf-8'))
@@ -10,23 +11,12 @@ const cleanWords = jsonDataWords
 .filter((word: string) => word && !word.includes(' '))
 .map((word: string) => word.toLowerCase().trim());
 
-export const wordsSet: Set<string> = new Set(cleanWords);
-
-export interface Rule {
-  id: string;
-  label: string,
-  [key: string]: any;
-}
-
-export interface GridSolution {
-  selectedRules: Rule[];
-  seedHash: string;
-}
+export const wordsSet: Set<string> = new Set(cleanWords)
 
 export function generateSeededRules(numberOfRules: number) {
     let isGridSolvable: boolean = false;
     let increment: number = 0;
-    let selectedRules: Array<{ id: string, label: string }> = [];
+    let selectedRules: Array<{ id: string, label: string, description: string }> = [];
     let seedHash: string = ""
 
     while(!isGridSolvable) {
@@ -82,8 +72,8 @@ function checkGridSolvability(
         for (let colIndex = halfArrayRulesLength; colIndex < arrayRules.length; colIndex++) {
             const matchingWords: string[] = [];
 
-            if(!isRulePairValid) {
-                return false
+            if (!isRulePairValid(arrayRules[rowIndex].id, arrayRules[colIndex].id)) {
+                return false;
             }
 
             for (let i = arrayWords.length - 1; i >= 0; i--) {

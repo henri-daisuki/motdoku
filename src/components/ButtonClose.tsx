@@ -1,11 +1,10 @@
 import React from 'react';
 
-interface CloseButtonProps {
+interface ButtonCloseProps {
   onClose: () => void;
 }
 
-
-export default function CloseButton({ onClose}: CloseButtonProps) {
+export default function ButtonClose({ onClose}: ButtonCloseProps) {
   return (
     <button
       type="button"

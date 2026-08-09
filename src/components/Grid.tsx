@@ -84,19 +84,13 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
       setStatuses(nextStatuses);
       setCellScores(nextScores);
 
-      if(isGridCompleted(nextStatuses)) {
-        let noDuplicates = false
-        let updatedTotalScore = Object.values(nextScores).reduce((acc, s) => acc + s, 0); 
+      const {isGridCompletedAndValid, hasGridNoDuplicateWords, finalScore} = isGridCompleted(nextStatuses, parsedInputs, Object.values(nextScores).reduce((acc, s) => acc + s, 0))
 
-        if(new Set(Object.values(parsedInputs)).size == Object.values(parsedInputs).length) {
-          noDuplicates = true
-          updatedTotalScore = updatedTotalScore + 25
-        }
-        
-        onWin(updatedTotalScore, noDuplicates);
+      if(isGridCompletedAndValid) {
+        onWin(finalScore, hasGridNoDuplicateWords);
       }
     }
-  }, [columnNumber, rowNumber, gridRules]);
+  }, [columnNumber, rowNumber, gridRules, seed, wordsSet]);
 
   // Sauvegarde automatique
   useEffect(() => {
@@ -113,8 +107,18 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
     setCellScores((prev) => ({ ...prev, [cellKey]: 0 }));
   };
 
-  const isGridCompleted = (currentStatuses: Record<string, CellStatus>): boolean => {
-    return Object.keys(currentStatuses).length ===  totalInputs && Object.values(currentStatuses).every((val, _, arr) => val === 'valid');
+  const isGridCompleted = (currentStatuses: Record<string, CellStatus>, words: Record<string, string>, score: number) => {
+    const bonus = 25;
+    let finalScore = score;
+
+    const isGridCompletedAndValid = Object.keys(currentStatuses).length ===  totalInputs && Object.values(currentStatuses).every((val, _, arr) => val === 'valid');
+    const hasGridNoDuplicateWords = new Set(Object.values(words)).size == Object.values(words).length;
+
+    if(isGridCompletedAndValid && hasGridNoDuplicateWords) {
+      finalScore = score + bonus
+    }
+
+    return {isGridCompletedAndValid, hasGridNoDuplicateWords, finalScore}
   };
 
   // Validation au Blur ou à la touche Enter
@@ -139,23 +143,16 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
     setStatuses(nextStatuses);
     setCellScores(nextCellScores);
 
-    if(isGridCompleted(nextStatuses)) {
-      let noDuplicates = false
-      let updatedTotalScore = Object.values(nextCellScores).reduce((acc, s) => acc + s, 0);
+    const {isGridCompletedAndValid, hasGridNoDuplicateWords, finalScore} = isGridCompleted(nextStatuses, inputs, Object.values(nextCellScores).reduce((acc, s) => acc + s, 0))
 
-      if(new Set(Object.values(inputs)).size == Object.values(inputs).length) {
-        updatedTotalScore = updatedTotalScore + 25
-        noDuplicates = true
-      }
-
-      onWin(updatedTotalScore, noDuplicates);
+    if(isGridCompletedAndValid) {
+      onWin(finalScore, hasGridNoDuplicateWords);
     }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, cellKey: string, r: number, c: number) => {
     if (e.key === 'Enter') {
       handleCellValidation(cellKey, r, c)
-      // e.target.blur()
     }
   };
 
@@ -163,11 +160,11 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
     e.target.select();
   };
 
-  // Calcul du score total mémoïsé
-  const totalScore = useMemo(
-    () => Object.values(cellScores).reduce((acc, score) => acc + score, 0),
-    [cellScores]
-  );
+  const displayScore = useMemo(() => {
+    const baseScore = Object.values(cellScores).reduce((acc, score) => acc + score, 0);
+    const { finalScore } = isGridCompleted(statuses, inputs, baseScore);
+    return finalScore;
+  }, [cellScores, statuses, inputs, totalInputs]);
 
   return (
     <div className="w-full max-w-xl mx-auto p-2 sm:p-4">
@@ -179,7 +176,7 @@ export default function Grid({ gridRules, columnNumber, rowNumber, seed, wordsSe
 
           // 1. Case de score
           if (r === 0 && c === 0) {
-            return <ScoreBadge key={cellKey} score={totalScore} />;
+            return <ScoreBadge key={cellKey} score={displayScore} />;
           }
 
           // 2. Cases d'en-tête (Lignes & Colonnes)
@@ -256,12 +253,6 @@ function InputCell({ value, status, score, onFocus, onChange, onValidate, onKeyD
     valid: 'opacity-[0]',
     invalid: 'opacity-[0]',
     idle: 'bg-white opacity-[1]',
-  };
-
-  const statusStylesText = {
-    valid: 'block',
-    invalid: 'bg-red-200 border-red-500',
-    idle: 'hidden',
   };
 
   return (
