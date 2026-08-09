@@ -45,32 +45,34 @@ export default function ModalContentStats({
   const isPerfect = scorePercentage >= 100;
 
   useEffect(() => {
-    // Date du jour au format YYYY-MM-DD (Europe/Paris)
-    const formatter = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Europe/Paris",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-    const parisDateTodayString = formatter.format(new Date());
+    // Condition de mise à jour : seulement si la partie est gagnée (isWon === true)
+    if (isWon) {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Paris",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const parisDateTodayString = formatter.format(new Date());
 
-    const todayGame = {
-      date: parisDateTodayString,
-      score: scorePercentage,
-      rank: rank.id,
-    };
+      const todayGame = {
+        date: parisDateTodayString,
+        score: scorePercentage,
+        rank: rank.id,
+      };
 
-    // Mise à jour (ou remplacement de la partie du jour) dans LocalStorage
-    setUserData(
-      "motdoku_userdata",
-      0, // Sera recalculé dynamiquement lors de la relecture
-      0, // Géré automatiquement par setUserData
-      0, // Géré automatiquement par setUserData
-      todayGame,
-      parisDateTodayString
-    );
+      // Sauvegarde / Mise à jour dans LocalStorage
+      setUserData(
+        "motdoku_userdata",
+        0,
+        0,
+        0,
+        todayGame,
+        parisDateTodayString
+      );
+    }
 
-    // Lecture des données fraîches
+    // Récupération des données (s'exécute toujours pour afficher les stats existantes)
     const userData = getUserData("motdoku_userdata");
 
     if (userData && Array.isArray(userData.games)) {
@@ -85,7 +87,7 @@ export default function ModalContentStats({
         bestStreak: userData.bestStreak || 0,
       });
     }
-  }, [scorePercentage, rank.id]);
+  }, [isWon, scorePercentage, rank.id]);
 
   const handleShare = async () => {
     const shareText = `🧩 MOTDOKU #${gridNumber}\n\n📊 Score : ${score} / ${maxScore} pts (${scorePercentage.toFixed(0)}%)\nRang : ${rank.text}\n\nhttps://motdoku.henri.cool`;
@@ -248,7 +250,9 @@ export default function ModalContentStats({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
           <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50/80 border border-slate-100">
             <span className="text-xl font-black text-slate-900">{stats.totalGames}</span>
-            <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider mt-0.5">Partie{stats.totalGames > 1 && 's'}</span>
+            <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider mt-0.5">
+              Partie{stats.totalGames > 1 && "s"}
+            </span>
           </div>
 
           <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50/80 border border-slate-100">
