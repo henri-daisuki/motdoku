@@ -64,7 +64,7 @@ function isRulePairValid(rule1Id: string, rule2Id: string): boolean {
 function checkGridSolvability(
     arrayRules: Array<{ id: string }>,
     arrayWords: Array<string>,
-    minWordsPerCell: number = 5,
+    minWordsPerCell: number = 50,
 ) : boolean {
     const halfArrayRulesLength = arrayRules.length/2
 
