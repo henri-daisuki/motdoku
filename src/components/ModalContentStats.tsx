@@ -66,9 +66,6 @@ export default function ModalContentStats({
 
       setUserData(
         "motdoku_userdata",
-        0,
-        0,
-        0,
         todayGame,
         parisDateTodayString
       );
