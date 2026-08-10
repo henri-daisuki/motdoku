@@ -27,6 +27,10 @@ export default function ModalContentStats({
     averageWin: 0,
     currentStreak: 0,
     bestStreak: 0,
+    numberDiamond: 0,
+    numberGold: 0,
+    numberSilver: 0,
+    numberBronze: 0,
   });
 
   // Calcul du Rang et Pourcentage
@@ -34,9 +38,9 @@ export default function ModalContentStats({
     if (!maxScore || maxScore <= 0) return { scorePercentage: 0, rank: { id: 4, text: "🥉 Bronze" } };
     const scorePercentage = (score * 100) / maxScore;
 
-    if (scorePercentage >= 100) return { scorePercentage, rank: { id: 1, text: "💎 Diamant" } };
-    if (scorePercentage >= 85) return { scorePercentage, rank: { id: 2, text: "🥇 Or" } };
-    if (scorePercentage >= 70) return { scorePercentage, rank: { id: 3, text: "🥈 Argent" } };
+    if (scorePercentage >= 90) return { scorePercentage, rank: { id: 1, text: "💎 Diamant" } };
+    if (scorePercentage >= 75) return { scorePercentage, rank: { id: 2, text: "🥇 Or" } };
+    if (scorePercentage >= 55) return { scorePercentage, rank: { id: 3, text: "🥈 Argent" } };
 
     return { scorePercentage, rank: { id: 4, text: "🥉 Bronze" } };
   }
@@ -45,7 +49,6 @@ export default function ModalContentStats({
   const isPerfect = scorePercentage >= 100;
 
   useEffect(() => {
-    // Condition de mise à jour : seulement si la partie est gagnée (isWon === true)
     if (isWon) {
       const formatter = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Europe/Paris",
@@ -61,7 +64,6 @@ export default function ModalContentStats({
         rank: rank.id,
       };
 
-      // Sauvegarde / Mise à jour dans LocalStorage
       setUserData(
         "motdoku_userdata",
         0,
@@ -72,19 +74,33 @@ export default function ModalContentStats({
       );
     }
 
-    // Récupération des données (s'exécute toujours pour afficher les stats existantes)
     const userData = getUserData("motdoku_userdata");
 
     if (userData && Array.isArray(userData.games)) {
-      const games: Array<{ score: number }> = userData.games;
+      const games: Array<{ score: number, rank: number }> = userData.games;
       const sum = games.reduce((acc, obj) => acc + (obj.score || 0), 0);
       const average = games.length > 0 ? sum / games.length : 0;
+
+      const ranksCount = games.reduce(
+        (acc, game) => {
+          if (game.rank === 1) acc.diamondRankedGames++;
+          else if (game.rank === 2) acc.goldRankedGames++;
+          else if (game.rank === 3) acc.silverRankedGames++;
+          else if (game.rank === 4) acc.bronzeRankedGames++;
+          return acc;
+        },
+        { diamondRankedGames: 0, goldRankedGames: 0, silverRankedGames: 0, bronzeRankedGames: 0 }
+      );
 
       setStats({
         totalGames: games.length,
         averageWin: Math.round(average),
         currentStreak: userData.currentStreak || 0,
         bestStreak: userData.bestStreak || 0,
+        numberDiamond: ranksCount.diamondRankedGames || 0,
+        numberGold: ranksCount.goldRankedGames || 0,
+        numberSilver: ranksCount.silverRankedGames|| 0,
+        numberBronze: ranksCount.bronzeRankedGames || 0,
       });
     }
   }, [isWon, scorePercentage, rank.id]);
@@ -110,7 +126,8 @@ export default function ModalContentStats({
   };
 
   return (
-    <div className="space-y-5 text-slate-900">
+    /* max-h-[85vh] empêche le dépassement d'écran et overflow-y-auto active le scroll interne */
+    <div className="max-h-[85vh] overflow-y-auto pr-1 space-y-5 text-slate-900 scrollbar-thin">
       {/* Badge central du Score */}
       {isWon && (
         <div
@@ -273,6 +290,69 @@ export default function ModalContentStats({
               Meilleure série
             </span>
           </div>
+        </div>
+
+        {/* Distribution des Rangs */}
+        <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100 space-y-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-3">
+            Distribution des Rangs
+          </span>
+
+          {[
+            {
+              id: 1,
+              label: "💎 Diamant",
+              count: stats.numberDiamond,
+              color: "bg-cyan-500",
+              bgColor: "bg-cyan-100/50",
+              textColor: "text-cyan-900",
+            },
+            {
+              id: 2,
+              label: "🥇 Or",
+              count: stats.numberGold,
+              color: "bg-amber-500",
+              bgColor: "bg-amber-100/50",
+              textColor: "text-amber-900",
+            },
+            {
+              id: 3,
+              label: "🥈 Argent",
+              count: stats.numberSilver,
+              color: "bg-slate-400",
+              bgColor: "bg-slate-200/60",
+              textColor: "text-slate-800",
+            },
+            {
+              id: 4,
+              label: "🥉 Bronze",
+              count: stats.numberBronze,
+              color: "bg-amber-700",
+              bgColor: "bg-amber-100/30",
+              textColor: "text-amber-950",
+            },
+          ].map((item) => {
+            const percentage = stats.totalGames > 0 ? (item.count / stats.totalGames) * 100 : 0;
+
+            return (
+              <div key={item.id} className="flex items-center gap-3 text-xs">
+                <span className={`w-24 shrink-0 font-bold px-2 py-1 rounded-md text-center ${item.bgColor} ${item.textColor}`}>
+                  {item.label}
+                </span>
+
+                <div className="flex-1 bg-slate-200/70 h-3 rounded-full overflow-hidden relative">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ease-out ${item.color}`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+
+                <span className="w-6 text-right font-black text-slate-700">
+                  {item.count}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
         {/* Compte à Rebours */}

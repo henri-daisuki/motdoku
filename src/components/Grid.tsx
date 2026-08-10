@@ -268,7 +268,7 @@ function InputCell({ value, status, score, onFocus, onChange, onValidate, onKeyD
       />
       <p className="w-full h-full p-2 text-s text-center font-bold uppercase break-all absolute top-[0px] left-[50%] translate-x-[-50%] flex flex-col items-center justify-center pointer-events-none peer-focus:hidden">{value}</p>
       {status === 'valid' && (
-        <p className="text-xs font-semibold text-green-700 mt-1 absolute top-[10px] left-[50%] translate-x-[-50%]">+{score} pts</p>
+        <p className="text-xs font-semibold text-green-700 mt-1 absolute top-[10px] left-[50%] translate-x-[-50%] hidden sm:block">+{score} pts</p>
       )}
     </div>
   );

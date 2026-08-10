@@ -1,6 +1,6 @@
 export default function ModalContentHelp() {
   return (
-    <div className="space-y-6 text-slate-700 dark:text-slate-300">
+    <div className="max-h-[85vh] overflow-y-auto space-y-6 text-slate-700 dark:text-slate-300">
       {/* Section 1 : Le Principe */}
       <section className="space-y-2">
         <div className="flex items-center gap-2 text-white font-bold text-lg">
