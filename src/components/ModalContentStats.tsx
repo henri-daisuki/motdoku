@@ -72,6 +72,8 @@ export default function ModalContentStats({
         parisDateTodayString
       );
 
+      console.log(scorePercentage.toFixed(1))
+
       fetch("/api/stats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -79,7 +81,7 @@ export default function ModalContentStats({
           playerHash,
           date: parisDateTodayString,
           rankId: rank.id,
-          scorePercentage: Math.round(scorePercentage),
+          scorePercentage: scorePercentage.toFixed(1),
           isPerfect: Boolean(isPerfect),
         }),
       }).catch(console.error);

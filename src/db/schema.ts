@@ -2,6 +2,7 @@ import {
   pgTable,
   serial,
   integer,
+  real,
   varchar,
   boolean,
   timestamp,
@@ -13,7 +14,7 @@ import { relations } from "drizzle-orm";
 // 1. Table des joueurs
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
-  playerHash: text("player_hash").notNull().unique(), // Hash unique (ex: UUID v4)
+  playerHash: text("player_hash").notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -27,7 +28,7 @@ export const gameStats = pgTable(
       .references(() => players.id, { onDelete: "cascade" }),
     date: varchar("date", { length: 10 }).notNull(), // Format YYYY-MM-DD
     rankId: integer("rank_id").notNull(),
-    scorePercentage: integer("score_percentage").notNull(),
+    scorePercentage: real("score_percentage").notNull(),
     isPerfect: boolean("is_perfect").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

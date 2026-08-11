@@ -12,26 +12,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "playerHash manquant" }, { status: 400 });
     }
 
-    // 1. Insertion sécurisée contre les conditions de concurrence (Upsert)
-    let [player] = await db
+    // 1. Tenter l'insertion atomique (Upsert)
+    const [insertedPlayer] = await db
       .insert(players)
       .values({ playerHash })
       .onConflictDoNothing({ target: players.playerHash })
       .returning();
 
-    // Si le joueur existait déjà, 'player' est undefined -> on va le chercher
+    // 2. Si le joueur existait déjà, on va le chercher
+    const player = insertedPlayer ?? (await db.query.players.findFirst({
+      where: eq(players.playerHash, playerHash),
+    }));
+
     if (!player) {
-      player = await db.query.players.findFirst({
-        where: eq(players.playerHash, playerHash),
-      });
+      return NextResponse.json({ error: "Impossible de récupérer le joueur" }, { status: 500 });
     }
 
-    // Si les données de partie sont présentes, on enregistre les stats
+    // 3. Si les données de partie sont présentes, enregistrer les stats
     if (date && rankId !== undefined && scorePercentage !== undefined) {
       await db
         .insert(gameStats)
         .values({
-          playerId: player!.id,
+          playerId: player.id,
           date,
           rankId: Number(rankId),
           scorePercentage: Number(scorePercentage),
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
         });
     }
 
-    return NextResponse.json({ success: true, playerId: player!.id });
+    return NextResponse.json({ success: true, playerId: player.id });
   } catch (error) {
     console.error("Erreur d'insertion/mise à jour BDD:", error);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
