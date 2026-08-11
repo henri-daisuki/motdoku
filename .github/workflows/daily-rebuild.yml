@@ -10,7 +10,15 @@ jobs:
   trigger-coolify:
     runs-on: ubuntu-latest
     steps:
+      - name: Debug secret presence
+        run: |
+          echo "Token length: ${#COOLIFY_API_TOKEN}"
+          echo "Webhook length: ${#COOLIFY_WEBHOOK}"
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
       - name: Trigger Coolify Deploy Webhook
         run: |
-          curl -X POST "${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}" \
-               -H "Authorization: Bearer ${{ secrets.COOLIFY_API_TOKEN }}"
+          curl -X POST "${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}"
+
+          1|O3DYPAFm2x39hsaKEI8BQF8nSRodKxtoZ1ZzrstEad93475d
