@@ -12,4 +12,5 @@ jobs:
     steps:
       - name: Trigger Coolify Deploy Webhook
         run: |
-          curl -X POST "${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}"
+          curl -X POST "${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}" \
+               -H "Authorization: Bearer ${{ secrets.COOLIFY_API_TOKEN }}"
