@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Rule } from '@/src/types/game'
 import { generateSeededRules, wordsSet} from  '@/src/utils/seededRules';
 
@@ -36,6 +36,26 @@ export default function GameClient({
   const [activeModal, setActiveModal] = useState<ModalType>(null);
 
   const [score, setScore] = useState<number>(0);
+  const [playerHash, setPlayerHash] = useState<string>("");
+
+  useEffect(() => {
+    let hash = localStorage.getItem('motdoku_player_hash')
+
+    if (!hash) {
+      hash = crypto.randomUUID();
+      localStorage.setItem('motdoku_player_hash', hash);
+    }
+
+    setPlayerHash(hash);
+    
+    fetch("/api/player", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          playerHash: hash,
+        }),
+    }).catch(console.error);
+  }, []);
 
   return (
     <>
@@ -68,7 +88,7 @@ export default function GameClient({
             <ModalContentSettings />
         </ Modal>}
         {activeModal === 'stats' && <Modal title={isWon ? "Bien joué !" : "Statistiques"} onClose={() => setActiveModal(null)}>
-            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} noDuplicates={isNoDuplicates} isWon={isWon} onClose={() => setActiveModal(null)} />
+            <ModalContentStats score={isWon ? score : 0} maxScore={maxScore} noDuplicates={isNoDuplicates} isWon={isWon} playerHash={playerHash} onClose={() => setActiveModal(null)} />
         </ Modal>}
     </>
   );

@@ -11,6 +11,7 @@ interface ModalContentStatsProps {
   noDuplicates: boolean;
   gridNumber?: number;
   isWon: boolean;
+  playerHash: string;
 }
 
 export default function ModalContentStats({
@@ -20,6 +21,7 @@ export default function ModalContentStats({
   noDuplicates,
   gridNumber = 1,
   isWon,
+  playerHash,
 }: ModalContentStatsProps) {
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState({
@@ -74,10 +76,11 @@ export default function ModalContentStats({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          playerHash,
           date: parisDateTodayString,
           rankId: rank.id,
           scorePercentage: Math.round(scorePercentage),
-          isPerfect: isPerfect,
+          isPerfect: Boolean(isPerfect),
         }),
       }).catch(console.error);
     }
