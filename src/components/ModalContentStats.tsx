@@ -72,8 +72,6 @@ export default function ModalContentStats({
         parisDateTodayString
       );
 
-      console.log(scorePercentage.toFixed(1))
-
       fetch("/api/stats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
