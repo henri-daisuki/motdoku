@@ -5,14 +5,14 @@ export function setUserData(
 ) {
     const rawData = localStorage.getItem(localStorageId);
     let parsedData = rawData ? JSON.parse(rawData) : null;
-    let currentStreak = parsedData.currentStreak ? parsedData.currentStreak : 0;
+    let currentStreak = parsedData?.currentStreak || 0;
     let gameHistory: any[] = Array.isArray(parsedData?.games) ? parsedData.games : [];
     let existingBestStreak = typeof parsedData?.bestStreak === 'number' ? parsedData.bestStreak : 0;
 
     if (gameHistory.length > 0 && gameHistory.at(-1)?.date === parisDateTodayString) {
         gameHistory.pop();
     } else {
-        currentStreak = (parsedData?.currentStreak || 0) + 1;
+        currentStreak += 1;
     }
 
     const bestStreak = Math.max(currentStreak, existingBestStreak);
