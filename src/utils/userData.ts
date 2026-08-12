@@ -5,7 +5,7 @@ export function setUserData(
 ) {
     const rawData = localStorage.getItem(localStorageId);
     let parsedData = rawData ? JSON.parse(rawData) : null;
-    let currentStreak = parsedData.currentStreak;
+    let currentStreak = parsedData.currentStreak ? parsedData.currentStreak : 0;
     let gameHistory: any[] = Array.isArray(parsedData?.games) ? parsedData.games : [];
     let existingBestStreak = typeof parsedData?.bestStreak === 'number' ? parsedData.bestStreak : 0;
 
