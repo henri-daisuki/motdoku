@@ -15,7 +15,7 @@ import { relations } from "drizzle-orm";
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
   playerHash: text("player_hash").notNull().unique(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
 });
 
 // 2. Table des statistiques de jeu
@@ -28,9 +28,10 @@ export const gameStats = pgTable(
       .references(() => players.id, { onDelete: "cascade" }),
     date: varchar("date", { length: 10 }).notNull(), // Format YYYY-MM-DD
     rankId: integer("rank_id").notNull(),
+    scorePoints: integer("score_points").notNull(),
     scorePercentage: real("score_percentage").notNull(),
     isPerfect: boolean("is_perfect").default(false).notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
   },
   (table) => ({
     // Utiliser la syntaxe objet (compatible toutes versions Drizzle)

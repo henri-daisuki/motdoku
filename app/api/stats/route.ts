@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { playerHash, date, rankId, scorePercentage, isPerfect } = body;
+    const { playerHash, date, rankId, scorePoints, scorePercentage, isPerfect } = body;
 
     if (!playerHash) {
       return NextResponse.json({ error: "playerHash manquant" }, { status: 400 });
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
           playerId: player.id,
           date,
           rankId: Number(rankId),
+          scorePoints: Number(scorePoints),
           scorePercentage: Number(scorePercentage),
           isPerfect: Boolean(isPerfect),
         })
