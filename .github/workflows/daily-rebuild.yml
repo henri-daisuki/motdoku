@@ -1,16 +1,8 @@
-name: Daily Grid Rebuild
-
-on:
-  schedule:
-    # 22:00 UTC correspond à Minuit heure de Paris (Heure d'été CEST)
-    - cron: '0 22 * * *'
-  workflow_dispatch: # Permet de lancer le build manuellement pour tester
+name: Daily Grid REVALIDATE
 
 jobs:
-  trigger-coolify:
+  revalidate:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Coolify Deploy Webhook
-        run: |
-          curl -X POST "${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}" \
-               -H "Authorization: Bearer ${{ secrets.COOLIFY_API_TOKEN }}"
+      - name: Revalidate Next.js cache
+        run: curl "https://motdoku.henri.cool/api/revalidate?secret=${{ secrets.MY_SECRET_TOKEN }}"
