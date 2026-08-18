@@ -11,4 +11,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Revalidate Next.js cache
-        run: curl "https://motdoku.henri.cool/api/revalidate?secret=${{ secrets.MY_SECRET_TOKEN }}"
+        run: curl "https://motdoku.henri.cool/api/revalidate?secret=${{ MY_SECRET_TOKEN }}"
