@@ -24,6 +24,9 @@ export default function ModalContentStats({
   playerHash,
 }: ModalContentStatsProps) {
   const [copied, setCopied] = useState(false);
+  const [globalRank, setGlobalRank] = useState<number | null>(null);
+  const [isLoadingRank, setIsLoadingRank] = useState(true);
+
   const [stats, setStats] = useState({
     totalGames: 0,
     averageWin: 0,
@@ -52,6 +55,7 @@ export default function ModalContentStats({
 
   useEffect(() => {
     if (isWon) {
+      setIsLoadingRank(true);
       const formatter = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Europe/Paris",
         year: "numeric",
@@ -66,13 +70,7 @@ export default function ModalContentStats({
         rank: rank.id,
       };
 
-      setUserData(
-        "motdoku_userdata",
-        todayGame,
-        parisDateTodayString
-      );
-
-      console.log(score)
+      setUserData("motdoku_userdata", todayGame, parisDateTodayString);
 
       fetch("/api/stats", {
         method: "POST",
@@ -85,13 +83,25 @@ export default function ModalContentStats({
           scorePercentage: scorePercentage.toFixed(1),
           isPerfect: Boolean(isPerfect),
         }),
-      }).catch(console.error);
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.rank) {
+            setGlobalRank(data.rank);
+          }
+        })
+        .catch(console.error)
+        .finally(() => {
+          setIsLoadingRank(false);
+        });
+    } else {
+      setIsLoadingRank(false);
     }
 
     const userData = getUserData("motdoku_userdata");
 
     if (userData && Array.isArray(userData.games)) {
-      const games: Array<{ score: number, rank: number }> = userData.games;
+      const games: Array<{ score: number; rank: number }> = userData.games;
       const sum = games.reduce((acc, obj) => acc + (obj.score || 0), 0);
       const average = games.length > 0 ? sum / games.length : 0;
 
@@ -113,14 +123,15 @@ export default function ModalContentStats({
         bestStreak: userData.bestStreak || 0,
         numberDiamond: ranksCount.diamondRankedGames || 0,
         numberGold: ranksCount.goldRankedGames || 0,
-        numberSilver: ranksCount.silverRankedGames|| 0,
+        numberSilver: ranksCount.silverRankedGames || 0,
         numberBronze: ranksCount.bronzeRankedGames || 0,
       });
     }
-  }, [isWon, scorePercentage, rank.id]);
+  }, [isWon, scorePercentage, rank.id, playerHash, score, isPerfect]);
 
   const handleShare = async () => {
-    const shareText = `🧩 MOTDOKU #${gridNumber}\n\n📊 Score : ${score} / ${maxScore} pts (${scorePercentage.toFixed(0)}%)\nRang : ${rank.text}\n\nhttps://motdoku.henri.cool`;
+    const rankText = globalRank ? ` (Classement : #${globalRank})` : "";
+    const shareText = `🧩 MOTDOKU #${gridNumber}\n\n📊 Score : ${score} / ${maxScore} pts (${scorePercentage.toFixed(0)}%)\nRang : ${rank.text}${rankText}\n\nhttps://motdoku.henri.cool`;
 
     if (navigator.share) {
       try {
@@ -140,7 +151,6 @@ export default function ModalContentStats({
   };
 
   return (
-    /* max-h-[85vh] empêche le dépassement d'écran et overflow-y-auto active le scroll interne */
     <div className="max-h-[85vh] overflow-y-auto pr-1 space-y-5 text-slate-900 scrollbar-thin">
       {/* Badge central du Score */}
       {isWon && (
@@ -200,7 +210,7 @@ export default function ModalContentStats({
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-2 pt-1 w-full max-w-xs">
+          <div className="flex items-center justify-center gap-2 pt-1 w-full max-w-xs flex-wrap">
             <div
               className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border shadow-xs ${
                 isPerfect
@@ -232,6 +242,24 @@ export default function ModalContentStats({
               }`}
               style={{ width: `${Math.min(scorePercentage, 100)}%` }}
             />
+          </div>
+
+          {/* Badge Classement Global avec Loading */}
+          <div className="pt-1">
+            {isLoadingRank ? (
+              <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-slate-200/80 text-slate-600 animate-pulse border border-slate-300">
+                <svg className="w-3.5 h-3.5 animate-spin text-slate-500" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <span>Calcul du classement...</span>
+              </div>
+            ) : globalRank !== null ? (
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-s font-bold bg-indigo-100 text-indigo-900 border border-indigo-200 shadow-xs">
+                <span>🏆 Classement du jour :</span>
+                <strong className="font-extrabold text-indigo-700">#{globalRank}</strong>
+              </div>
+            ) : null}
           </div>
         </div>
       )}

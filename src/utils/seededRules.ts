@@ -1,6 +1,5 @@
 import fs from 'fs'
 import seedrandom from 'seedrandom'
-import { Rule, GridSolution } from '@/src/types/game'
 import { validateRule } from  '@/src/utils/rulesValidators'
 import { calculateMaxGridScore } from '@/src/utils/calculateMaxGridScore'
 
